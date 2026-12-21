@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Ninth Bell: A Tide-Locked Study</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="viewport">
+    <main id="stage" aria-label="The Ninth Bell: A Tide-Locked Study">
+      <canvas id="room-canvas" width="1280" height="720"></canvas>
+
+      <header id="hud-top">
+        <div id="hud-brand">
+          <span class="brand-glyph" aria-hidden="true">🔔</span>
+          <span class="brand-title">THE NINTH BELL</span>
+          <span class="hud-divider" aria-hidden="true"></span>
+          <span id="timer-readout" aria-label="Elapsed time">00:00</span>
+          <span id="locks-pill" aria-label="Door locks opened">LOCKS 0 / 3</span>
+        </div>
+        <div id="hud-controls">
+          <button id="btn-hint" type="button" class="hud-btn" title="Escalating hint (H)">
+            <span>Hint</span>
+            <span id="hint-badge" class="hud-badge">0</span>
+          </button>
+          <button id="btn-mute" type="button" class="hud-btn" title="Toggle procedural audio (M)">Sound: On</button>
+          <button id="btn-restart" type="button" class="hud-btn" title="Restart room (R)">Restart</button>
+        </div>
+      </header>
+
+      <div id="hotspot-label" hidden aria-hidden="true"></div>
+
+      <div id="narration-toast" role="region" aria-label="Archivist narration">
+        <span class="toast-ornament" aria-hidden="true">❖</span>
+        <p id="narration-text">Midnight. The tide door has sealed with three brass locks.</p>
+      </div>
+
+      <nav id="inventory-bar" aria-label="Inventory slots"></nav>
+
+      <div id="panel-backdrop" hidden>
+        <section id="examine-panel" class="modal-card parchment-card" role="dialog" aria-modal="true" aria-labelledby="examine-title" hidden>
+          <button id="examine-close" type="button" class="modal-close" aria-label="Close panel (Esc)">✕</button>
+          <p id="examine-kicker" class="card-kicker">HARBOUR ARCHIVE</p>
+          <h2 id="examine-title">Clue</h2>
+          <div id="examine-illustration"></div>
+          <div id="examine-body"></div>
+          <div id="examine-actions"></div>
+        </section>
+
+        <section id="keypad-panel" class="modal-card brass-card" role="dialog" aria-modal="true" aria-labelledby="keypad-title" hidden>
+          <button id="keypad-close" type="button" class="modal-close brass-close" aria-label="Close keypad (Esc)">✕</button>
+          <div class="keypad-header">
+            <div>
+              <p class="card-kicker brass-kicker">LOWER TIDE-DOOR LOCK</p>
+              <h2 id="keypad-title">Four-Digit Harbour Lock</h2>
+            </div>
+            <div id="keypad-lamp" class="status-jewel" aria-label="Lock status"></div>
+          </div>
+
+          <div id="keypad-display" aria-label="Four digit code display">
+            <div class="keypad-slot" data-slot="0">
+              <span class="slot-icon" title="Tide clock minute (tens)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  <path d="M12 6.5V12l4 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <em>CLOCK</em>
+              </span>
+              <span class="slot-digit" id="kp-digit-0">_</span>
+            </div>
+            <div class="keypad-slot" data-slot="1">
+              <span class="slot-icon" title="Tide clock minute (ones)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  <path d="M12 6.5V12l4 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <em>CLOCK</em>
+              </span>
+              <span class="slot-digit" id="kp-digit-1">_</span>
+            </div>
+            <div class="keypad-slot" data-slot="2">
+              <span class="slot-icon" title="Moonlit wall pair (tens)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M15.5 4.2a8.3 8.3 0 1 0 4.3 15.1A7.2 7.2 0 0 1 15.5 4.2Z" fill="currentColor"/>
+                </svg>
+                <em>MOON</em>
+              </span>
+              <span class="slot-digit" id="kp-digit-2">_</span>
+            </div>
+            <div class="keypad-slot" data-slot="3">
+              <span class="slot-icon" title="Moonlit wall pair (ones)">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M15.5 4.2a8.3 8.3 0 1 0 4.3 15.1A7.2 7.2 0 0 1 15.5 4.2Z" fill="currentColor"/>
+                </svg>
+                <em>MOON</em>
+              </span>
+              <span class="slot-digit" id="kp-digit-3">_</span>
+            </div>
+          </div>
+
+          <div id="keypad-grid" role="group" aria-label="Numeric keypad">
+            <button type="button" class="kp-btn" data-key="1">1</button>
+            <button type="button" class="kp-btn" data-key="2">2</button>
+            <button type="button" class="kp-btn" data-key="3">3</button>
+            <button type="button" class="kp-btn" data-key="4">4</button>
+            <button type="button" class="kp-btn" data-key="5">5</button>
+            <button type="button" class="kp-btn" data-key="6">6</button>
+            <button type="button" class="kp-btn" data-key="7">7</button>
+            <button type="button" class="kp-btn" data-key="8">8</button>
+            <button type="button" class="kp-btn" data-key="9">9</button>
+            <button type="button" class="kp-btn kp-fn" data-key="CLR">CLR</button>
+            <button type="button" class="kp-btn" data-key="0">0</button>
+            <button type="button" class="kp-btn kp-enter" data-key="ENT">ENTER</button>
+          </div>
+        </section>
+
+        <section id="dial-panel" class="modal-card iron-card" role="dialog" aria-modal="true" aria-labelledby="dial-title" hidden>
+          <button id="dial-close" type="button" class="modal-close brass-close" aria-label="Close safe dial (Esc)">✕</button>
+          <p class="card-kicker brass-kicker">UNDER THE HARBOUR CHART</p>
+          <h2 id="dial-title">Iron Safe Combination Dial</h2>
+
+          <div id="dial-tumblers" aria-label="Three tumbler positions">
+            <div class="tumbler-box" id="tumbler-0"><small>1ST</small><strong>—</strong></div>
+            <div class="tumbler-box" id="tumbler-1"><small>2ND</small><strong>—</strong></div>
+            <div class="tumbler-box" id="tumbler-2"><small>3RD</small><strong>—</strong></div>
+          </div>
+
+          <div class="dial-direction-bar" role="group" aria-label="Turn direction">
+            <button type="button" id="dial-dir-left" class="dir-btn" data-dir="L">◀ LEFT (L)</button>
+            <button type="button" id="dial-dir-right" class="dir-btn active" data-dir="R">RIGHT (R) ▶</button>
+          </div>
+
+          <div id="dial-wheel-wrap">
+            <button type="button" id="dial-step-left" class="notch-btn" title="Step one notch left (ArrowLeft)">◀ -1</button>
+            <div id="dial-svg-host"></div>
+            <button type="button" id="dial-step-right" class="notch-btn" title="Step one notch right (ArrowRight)">+1 ▶</button>
+          </div>
+
+          <div class="dial-footer">
+            <span class="dial-hint-caption">Pick LEFT or RIGHT, then click 0–9 (or drag &amp; SET)</span>
+            <button type="button" id="dial-reset-btn" class="secondary-brass-btn">Reset</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="restart-modal" role="dialog" aria-modal="true" aria-labelledby="restart-heading" hidden>
+        <div class="restart-card">
+          <h3 id="restart-heading">Reset the Midnight Watch?</h3>
+          <p>All three locks, clues, and your timer will return to midnight.</p>
+          <div class="restart-actions">
+            <button type="button" id="restart-confirm-yes" class="primary-brass-btn">Reset Room</button>
+            <button type="button" id="restart-confirm-no" class="secondary-brass-btn">Keep Playing</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="title-overlay" role="dialog" aria-modal="true" aria-labelledby="game-main-title">
+        <div class="title-card">
+          <p class="title-eyebrow">HARBOUR BELL-TOWER ARCHIVE • MIDNIGHT</p>
+          <h1 id="game-main-title">The Ninth Bell</h1>
+          <p class="title-subtitle">A Tide-Locked Study</p>
+          <div class="title-rule" aria-hidden="true"></div>
+          <p class="title-premise">
+            You are the night archivist of a harbour bell-tower study. The tide door has sealed at midnight;
+            the room’s three locks answer to the harbour’s own signals. Ring in the right order and walk out
+            before the ninth bell.
+          </p>
+          <button id="btn-begin" type="button" class="begin-btn">Begin Watch</button>
+          <p class="title-controls">
+            Click objects to inspect or take • Select an item to use it • Keys <strong>0–9</strong> keypad • <strong>H</strong> hint • <strong>Esc</strong> close
+          </p>
+        </div>
+      </section>
+
+      <section id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-heading" hidden>
+        <div class="win-card">
+          <p class="title-eyebrow dawn-eyebrow">DAWN OVER THE HARBOUR</p>
+          <h2 id="win-heading">Walked Out Before the Ninth Bell</h2>
+          <p class="win-story">
+            With the wave-bolt drawn, the tide-ring cranked clear, and the harbour’s four numerals answered,
+            the oxblood flood-door swings wide to salt air and first light.
+          </p>
+          <div class="win-stats">
+            <div class="stat-box">
+              <span>TIME TAKEN</span>
+              <strong id="win-time">00:00</strong>
+            </div>
+            <div class="stat-box">
+              <span>HINTS USED</span>
+              <strong id="win-hints">0</strong>
+            </div>
+          </div>
+          <button id="btn-play-again" type="button" class="begin-btn dawn-btn">Play Again</button>
+        </div>
+      </section>
+
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
